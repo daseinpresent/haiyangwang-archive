@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Co-Creation Darkroom | WHY Archive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+        .font-mono-archive { font-family: 'Space Mono', monospace; }
+        html { scroll-behavior: smooth; }
+        .fade-in-up { animation: fadeInUp 1.5s ease-out forwards; opacity: 0; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        /* 隱藏原生上傳按鈕 */
+        input[type="file"] { display: none; }
+        
+        /* 自定義下拉選單的滾動條 */
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #18181b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d97706; border-radius: 4px; }
+        
+        /* 靈感選單樣式微調 */
+        select option { background-color: #18181b; color: #d4d4d8; }
+        select optgroup { color: #d97706; font-style: normal; font-weight: normal; }
+    </style>
+</head>
+<body class="bg-[#070911] text-zinc-300 antialiased selection:bg-amber-500/30 min-h-screen flex flex-col">
+
+    <!-- 導航列 -->
+    <nav class="w-full z-50 px-6 md:px-12 py-8 flex justify-between items-center font-mono-archive text-xs tracking-[0.2em] text-zinc-400 border-b border-zinc-900">
+        <a href="atlas.html" class="hover:text-amber-400 transition-colors flex items-center gap-2"><span>← RETURN TO MATRIX</span></a>
+        <div class="hidden md:block text-zinc-600">DARKROOM // CO-CREATION (共創暗房)</div>
+    </nav>
+
+    <main class="flex-grow px-6 md:px-12 py-12 max-w-[1400px] mx-auto w-full fade-in-up">
+        
+        <header class="max-w-3xl mb-12 border-l-2 border-amber-600/50 pl-8">
+            <h1 class="text-3xl md:text-4xl font-serif-tc text-zinc-100 tracking-widest mb-4">共 創 暗 房</h1>
+            <p class="font-mono-archive text-amber-600/80 tracking-[0.3em] text-xs mb-6 uppercase">Visual Ethnography Generator</p>
+            <p class="font-serif-tc text-base leading-relaxed text-zinc-400">
+                展覽不應止於單向的凝視。在這裡，你可以上傳一張屬於你自己的城市碎片，寫下當時的感知。系統會根據照片真實比例，為你生成一張帶有 WHY ARCHIVE 策展印記的專屬視覺檔案卡。
+            </p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
+            
+            <!-- 左側：控制台 -->
+            <div class="lg:col-span-5 space-y-8 bg-zinc-900/30 p-8 border border-zinc-800/50 rounded-sm">
+                
+                <!-- 01. 上傳照片 -->
+                <div>
+                    <label class="block font-mono-archive text-xs tracking-[0.2em] text-zinc-500 mb-3 uppercase">01 // Upload Fragment (上傳碎片)</label>
+                    <label class="flex items-center justify-center w-full h-24 px-4 transition bg-zinc-900/50 border-2 border-zinc-800 border-dashed rounded-sm appearance-none cursor-pointer hover:border-amber-600/50 hover:bg-zinc-800/50 focus:outline-none">
+                        <span class="flex items-center space-x-2">
+                            <span class="font-serif-tc text-zinc-400 text-sm">點擊上傳你的照片 (畫布將自動適配比例)</span>
+                        </span>
+                        <input type="file" id="imageInput" accept="image/*" onchange="loadImage(event)" />
+                    </label>
+                </div>
+
+                <!-- 02. 選擇城市坐標 -->
+                <div class="relative">
+                    <label class="block font-mono-archive text-xs tracking-[0.2em] text-zinc-500 mb-3 uppercase">02 // Coordinates (坐標)</label>
+                    <p class="text-[10px] text-amber-600/60 font-serif-tc mb-2">點擊輸入框即可選擇城市，或直接打字輸入你的自定義地點。</p>
+                    
+                    <div class="relative">
+                        <input type="text" id="cityInput" placeholder="點擊選擇或輸入... (預設: 河南 HENAN)" 
+                               class="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-sm font-serif-tc rounded-sm focus:ring-amber-500 focus:border-amber-500 block p-3 outline-none cursor-pointer" 
+                               autocomplete="off">
+                        <!-- 自定義下拉視窗 -->
+                        <div id="cityDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#18181b] border border-zinc-700 rounded-sm shadow-2xl z-50 max-h-60 overflow-y-auto custom-scrollbar">
+                            <!-- 館長生命軌跡 -->
+                            <div class="city-opt p-3 hover:bg-amber-600/30 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-amber-500/80">河南 HENAN</div>
+                            <div class="city-opt p-3 hover:bg-amber-600/30 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-amber-500/80">汕尾 SHANWEI</div>
+                            <div class="city-opt p-3 hover:bg-amber-600/30 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-amber-500/80">廣州 GUANGZHOU</div>
+                            <div class="city-opt p-3 hover:bg-amber-600/30 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-amber-500/80">深圳 SHENZHEN</div>
+                            <div class="city-opt p-3 hover:bg-amber-600/30 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-amber-500/80">香港 HONG KONG</div>
+                            <div class="city-opt p-3 hover:bg-amber-600/30 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-amber-500/80">桂林 GUILIN</div>
+                            <!-- 擴展版圖 -->
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">西寧 XINING</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">拉薩 LHASA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">烏魯木齊 URUMQI</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">張掖 ZHANGYE</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">稻城亞丁 DAOCHENG YADING</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">延吉 YANJI</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">昆明 KUNMING</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">大理 DALI</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">楚雄 CHUXIONG</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">普洱 PU'ER</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">西雙版納 XISHUANGBANNA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">成都 CHENGDU</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">重慶 CHONGQING</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">駐馬店 ZHUMADIAN</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">太原 TAIYUAN</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">大同 DATONG</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">西安 XI'AN</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">武漢 WUHAN</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">長沙 CHANGSHA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">海口 HAIKOU</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">三亞 SANYA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">廈門 XIAMEN</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">青島 QINGDAO</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">北京 BEIJING</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">上海 SHANGHAI</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">天津 TIANJIN</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">杭州 HANGZHOU</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">南京 NANJING</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">蘇州 SUZHOU</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">哈爾濱 HARBIN</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">澳門 MACAU</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">台北 TAIPEI</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">加德滿都 KATHMANDU</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">馬尼拉 MANILA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">宿霧 CEBU</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">馬六甲 MALACCA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">檳城 PENANG</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">吉隆坡 KUALA LUMPUR</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">巴厘島 BALI</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">雅加達 JAKARTA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">東京 TOKYO</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">大阪 OSAKA</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">京都 KYOTO</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">首爾 SEOUL</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">曼谷 BANGKOK</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">清邁 CHIANG MAI</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">布吉島 PHUKET</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">新加坡 SINGAPORE</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">胡志明市 HO CHI MINH CITY</div>
+                            <div class="city-opt p-3 hover:bg-zinc-800 cursor-pointer text-xs font-mono-archive border-b border-zinc-800 text-zinc-300">河內 HANOI</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 03. 輸入詩意文本與靈感文庫下拉選單 -->
+                <div>
+                    <div class="flex justify-between items-end mb-3">
+                        <label class="block font-mono-archive text-xs tracking-[0.2em] text-zinc-500 uppercase">03 // Observation (凝視與失語)</label>
+                        
+                        <div class="flex items-center gap-2">
+                            <!-- 專屬換一句按鈕 (選擇分類後才會出現) -->
+                            <button id="shuffleBtn" onclick="shuffleCurrentTemplate()" class="hidden text-[10px] font-mono-archive tracking-widest px-2 py-1 bg-amber-600/10 hover:bg-amber-600/30 text-amber-500 border border-amber-600/50 transition-colors">
+                                ⟳ 換一句
+                            </button>
+                            <!-- 靈感文庫下拉選單 -->
+                            <select id="templateSelect" onchange="applyTemplate(this.value)" class="bg-zinc-900 border border-zinc-700 text-zinc-400 text-[10px] font-mono-archive tracking-widest px-2 py-1 outline-none cursor-pointer hover:border-amber-500 hover:text-amber-500 transition-colors">
+                                <option value="" disabled selected>▾ 靈感文庫 (隨機抽取)</option>
+                                <optgroup label="--- 空間與痕跡 ---">
+                                    <option value="city">城市與巨物</option>
+                                    <option value="nature">景觀與自然</option>
+                                    <option value="people">人與痕跡</option>
+                                </optgroup>
+                                <optgroup label="--- 時間與天象 ---">
+                                    <option value="time">時間的流逝</option>
+                                    <option value="sun">太陽與日落</option>
+                                    <option value="moon">月亮與夜空</option>
+                                </optgroup>
+                                <optgroup label="--- 哲學與遠方 ---">
+                                    <option value="sanmao">三毛 Sanmao</option>
+                                    <option value="haizi">海子 Haizi</option>
+                                    <option value="hesse">黑塞 Hesse</option>
+                                    <option value="camus">加繆 Camus</option>
+                                    <option value="rilke">里爾克 Rilke</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 文本輸入框 (雙擊觸發隨機換句) -->
+                    <textarea id="textInput" rows="4" placeholder="寫下你按下快門那一刻的感受、天氣、或是一段漫無目的的囈語..." 
+                              class="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-sm font-serif-tc leading-loose rounded-sm focus:ring-amber-500 focus:border-amber-500 block p-3 outline-none resize-none" 
+                              ondblclick="shuffleCurrentTemplate()" oninput="updateCard()">時間在這裡被黃土掩埋，
+又在季風中重新生長。</textarea>
+                    <!-- 提示文字 -->
+                    <p class="text-[10px] text-zinc-600 font-serif-tc mt-2 text-right">💡 提示：選擇文庫後，<span class="text-amber-600/70">雙擊文字框</span> 可快速隨機切換同一系列句子。</p>
+                </div>
+
+                <!-- 04. 署名 -->
+                <div>
+                    <label class="block font-mono-archive text-xs tracking-[0.2em] text-zinc-500 mb-3 uppercase">04 // Observer (記錄者)</label>
+                    <input type="text" id="authorInput" placeholder="點擊輸入名字... (預設: 匿名觀察者)" 
+                           class="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-sm font-serif-tc rounded-sm focus:ring-amber-500 focus:border-amber-500 block p-3 outline-none cursor-pointer" 
+                           onfocus="this.value=''; updateCard()" oninput="updateCard()" value="">
+                </div>
+
+                <button onclick="downloadCard()" class="w-full bg-amber-600/20 hover:bg-amber-600/40 text-amber-500 border border-amber-600/50 font-mono-archive tracking-widest text-xs py-4 transition-all duration-300 mt-8">
+                    [ 生成並保存檔案 / GENERATE ]
+                </button>
+                <p class="text-[10px] text-zinc-600 font-serif-tc text-center">所有生成均在你的本地瀏覽器完成，不會上傳至伺服器，保護隱私。</p>
+            </div>
+
+            <!-- 右側：視覺卡片預覽區 -->
+            <div class="lg:col-span-7 flex justify-center lg:justify-end">
+                <div id="captureCard" class="relative w-full max-w-[500px] aspect-[4/5] bg-zinc-900 overflow-hidden border border-zinc-800 shadow-2xl shadow-black transition-all duration-500 ease-in-out">
+                    <img id="cardImage" src="https://images.unsplash.com/photo-1555581122-1bc632a41d01?auto=format&fit=crop&w=800&q=80" alt="Preview" class="absolute inset-0 w-full h-full object-cover filter contrast-110 grayscale" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 pointer-events-none"></div>
+                    
+                    <div class="absolute inset-0 p-6 md:p-8 flex flex-col justify-between z-20">
+                        <div class="flex justify-between items-start">
+                            <div class="font-mono-archive text-[10px] tracking-[0.3em] text-amber-500/90 border-l border-amber-500/50 pl-2">
+                                WHY ARCHIVE <br>
+                                <span class="text-zinc-400">CO-CREATION</span>
+                            </div>
+                            <div id="cardDate" class="font-mono-archive text-[9px] tracking-widest text-zinc-400">2026.XX.XX</div>
+                        </div>
+                        <div class="space-y-4 mt-auto">
+                            <div id="cardCity" class="font-mono-archive text-[10px] tracking-[0.4em] text-zinc-400 uppercase">河南 HENAN</div>
+                            <div id="cardText" class="font-serif-tc text-base md:text-lg text-zinc-100 leading-loose tracking-wide">
+                                時間在這裡被黃土掩埋，<br>又在季風中重新生長。
+                            </div>
+                            <div class="flex items-center gap-4 pt-4 border-t border-zinc-700/50">
+                                <span class="font-mono-archive text-[9px] tracking-widest text-zinc-500">OBSERVER:</span>
+                                <span id="cardAuthor" class="font-serif-tc text-sm text-amber-100/80 tracking-wider">匿名觀察者</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="py-12 border-t border-zinc-900 text-center mt-20">
+        <p class="font-mono-archive text-[10px] text-zinc-700 tracking-[0.2em]">© 2026 THE WHY ARCHIVE. CO-CREATION SYSTEM.</p>
+    </footer>
+
+    <script>
+        const today = new Date();
+        const dateString = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+        document.getElementById('cardDate').innerText = dateString;
+
+        // --- 城市自定義下拉選單邏輯 ---
+        const cityInput = document.getElementById('cityInput');
+        const cityDropdown = document.getElementById('cityDropdown');
+        const cityOptions = document.querySelectorAll('.city-opt');
+
+        cityInput.addEventListener('focus', () => {
+            cityInput.value = ''; 
+            updateCard();
+            cityDropdown.classList.remove('hidden');
+            cityOptions.forEach(opt => opt.style.display = 'block'); 
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!cityInput.contains(e.target) && !cityDropdown.contains(e.target)) {
+                cityDropdown.classList.add('hidden');
+            }
+        });
+
+        cityInput.addEventListener('input', () => {
+            const filter = cityInput.value.toUpperCase();
+            cityOptions.forEach(opt => {
+                if (opt.innerText.toUpperCase().includes(filter)) {
+                    opt.style.display = 'block';
+                } else {
+                    opt.style.display = 'none';
+                }
+            });
+            updateCard();
+        });
+
+        cityOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                cityInput.value = opt.innerText;
+                cityDropdown.classList.add('hidden');
+                updateCard();
+            });
+        });
+
+        // --- 靈感文庫盲盒邏輯 (每個分類擴充為 5 句) ---
+        const templates = {
+            city: [
+                "巨物之下的陰影，\n是我在這個城市裡唯一的庇護所。",
+                "鋼筋水泥的叢林裡，\n我們都是被摺疊的微小像素。",
+                "城市的喧囂是一場漫長的耳鳴，\n而我選擇在快門中失語。",
+                "建築的輪廓割裂了天空，\n我們在縫隙中尋找著微光。",
+                "每一扇亮著燈的窗戶背後，\n都有一座無法抵達的孤島。"
+            ],
+            nature: [
+                "千萬年的地貌恆定不變，\n而凝視它的目光卻瞬息萬變。",
+                "山川不曾言語，\n卻回答了所有的問題。",
+                "我們在風景中路過，\n風景在我們身上留下刻痕。",
+                "風的形狀無法被捕捉，\n卻被這片荒野悄悄記下。",
+                "與其說我們在丈量大地，\n不如說大地在丈量我們的渺小。"
+            ],
+            people: [
+                "肉身在狹縫中擦肩而過，\n留下無聲的失語與漫長的餘溫。",
+                "每一個被定格的背影，\n都是一部未寫完的流亡史。",
+                "人群如潮水般湧來，\n退去時只剩下地上的倒影。",
+                "我們在彼此的凝視中成為標本，\n卻在錯身後繼續生活。",
+                "記憶中的面孔會逐漸模糊，\n但那刻的引力永遠存在。"
+            ],
+            time: [
+                "時間並未流逝，\n被消耗的只是我們自己。",
+                "快門只能切下時間的薄片，\n卻無法阻止它的氧化。",
+                "記憶是時間的倒影，\n隨波逐流，又無處不在。",
+                "我們總是以為擁有時間，\n其實是時間暫時收留了我們。",
+                "每一秒鐘的逝去，\n都是一次無法撤銷的曝光。"
+            ],
+            sun: [
+                "太陽照常升起，\n我們在引力的拉扯中又交出了一天的壽命。",
+                "落日把最後的餘溫，\n慷慨地灑向了這座失語的城。",
+                "光影的交錯間，\n看見了一生中所有的黃昏。",
+                "早晨的光線有一種殘酷的清晰，\n照亮了所有無處遁形的真實。",
+                "當夕陽燃燒至灰燼，\n黑夜才被允許降臨。"
+            ],
+            moon: [
+                "月光是宇宙最溫柔的凝視，\n撫平了所有白日的褶皺。",
+                "在沒有你的城市裡，\n月亮是我唯一的同行者。",
+                "潮汐被引力拉扯，\n而我被記憶牽引。",
+                "夜空不需要被理解，\n它只需要被仰望。",
+                "那一刻的月亮很圓，\n圓得像一個無法兌現的謊言。"
+            ],
+            sanmao: [
+                "每想你一次，天上飄落一粒沙，\n從此形成了撒哈拉。 —— 三毛",
+                "心若沒有棲息的地方，\n到哪裡都是在流浪。 —— 三毛",
+                "我來不及認真地年輕，\n待明白過來時，只能選擇認真地老去。 —— 三毛",
+                "歲月極美，\n在於它必然的流逝。 —— 三毛",
+                "如果有來生，\n要做一棵樹，站成永恆。 —— 三毛"
+            ],
+            haizi: [
+                "你來人間一趟，\n你要看看太陽。 —— 海子",
+                "從明天起，做一個幸福的人，\n餵馬、劈柴，周遊世界。 —— 海子",
+                "我們最終都要遠行，\n最終都要與稚嫩的自己告別。 —— 海子",
+                "建一所房子，\n面朝大海，春暖花開。 —— 海子",
+                "今天，我什麼也不說，\n讓別人去說。 —— 海子"
+            ],
+            hesse: [
+                "這世界有多美，\n就有多讓人悲傷。 —— 黑塞",
+                "每個人的生命都是通向自我的征途。 —— 黑塞",
+                "我只不過是試圖按照我內心湧動的期盼去生活。 —— 黑塞",
+                "命運不在任何地方，\n它就在我們自己心裡。 —— 黑塞",
+                "如果我懂得什麼是愛，\n那是因為你。 —— 黑塞"
+            ],
+            camus: [
+                "在隆冬，我終於知道，\n我身上有一個不可戰勝的夏天。 —— 加繆",
+                "重要的不是治癒，\n而是帶著病痛活下去。 —— 加繆",
+                "對未來真正的慷慨，\n是把一切都獻給現在。 —— 加繆",
+                "不要走在我後面，因為我可能不會引路。 —— 加繆",
+                "只要我能擁抱世界，\n那擁抱得笨拙又有什麼關係。 —— 加繆"
+            ],
+            rilke: [
+                "你要愛你的寂寞。 —— 里爾克",
+                "這世界是一座邊緣模糊的巨大森林。 —— 里爾克",
+                "哪有什麼勝利，\n挺住意味著一切。 —— 里爾克",
+                "讓一切發生在你身上，美麗和恐怖。 —— 里爾克",
+                "此刻有誰在世上某處走，\n無緣無故在世上走，走向我。 —— 里爾克"
+            ]
+        };
+
+        let currentTemplateCategory = null; 
+
+        function applyTemplate(type) {
+            if (!type || !templates[type]) return;
+            currentTemplateCategory = type; 
+            
+            document.getElementById('shuffleBtn').classList.remove('hidden');
+            
+            executeRandomTemplate();
+            
+            document.getElementById('templateSelect').selectedIndex = 0;
+        }
+
+        function shuffleCurrentTemplate() {
+            if (currentTemplateCategory) {
+                executeRandomTemplate();
+            } else {
+                alert("請先從右側【靈感文庫】選擇一個主題系列喔！");
+            }
+        }
+
+        function executeRandomTemplate() {
+            const list = templates[currentTemplateCategory];
+            const randomIndex = Math.floor(Math.random() * list.length);
+            
+            const textArea = document.getElementById('textInput');
+            textArea.value = list[randomIndex];
+            updateCard();
+            
+            textArea.classList.add('bg-amber-900/40');
+            setTimeout(() => { textArea.classList.remove('bg-amber-900/40'); }, 300);
+        }
+
+        // --- 上傳圖片並【動態適配畫布比例】 ---
+        function loadImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('cardImage');
+                    img.src = e.target.result;
+                    img.classList.remove('grayscale'); 
+
+                    const tempImg = new Image();
+                    tempImg.src = e.target.result;
+                    tempImg.onload = function() {
+                        const card = document.getElementById('captureCard');
+                        card.style.aspectRatio = `${this.width} / ${this.height}`;
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateCard() {
+            const cityVal = document.getElementById('cityInput').value.trim();
+            document.getElementById('cardCity').innerText = (cityVal ? cityVal : '河南 HENAN').toUpperCase();
+            
+            const textValue = document.getElementById('textInput').value;
+            document.getElementById('cardText').innerHTML = textValue.replace(/\n/g, '<br>');
+            
+            const authorVal = document.getElementById('authorInput').value.trim();
+            document.getElementById('cardAuthor').innerText = authorVal ? authorVal : '匿名觀察者';
+        }
+
+        function downloadCard() {
+            const card = document.getElementById('captureCard');
+            window.scrollTo(0, 0); 
+            html2canvas(card, {
+                scale: 3, 
+                backgroundColor: "#000000",
+                useCORS: true
+            }).then(canvas => {
+                const authorForFileName = document.getElementById('authorInput').value.trim() || '匿名觀察者';
+                const link = document.createElement('a');
+                link.download = `WHY_Archive_${authorForFileName}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.9);
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
